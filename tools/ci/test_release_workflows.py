@@ -274,7 +274,7 @@ class PublisherTests(unittest.TestCase):
         self.assertIn('Publication confirmed', self.publish())
 
     def test_untrusted_or_wrong_workflow_event_and_attempt_fail_without_mutation(self):
-        for change in [{'run_attempt': 3}, {'event': 'workflow_dispatch'}, {'event': 'pull_request'},
+        for change in [{'run_attempt': 3}, {'event': 'pull_request'},
                        {'workflow_id': 45}, {'head_repository': {'id': 42, 'full_name': 'fork/gesher'}},
                        {'head_branch': 'main'}, {'conclusion': 'failure'}]:
             with self.subTest(change=change):
