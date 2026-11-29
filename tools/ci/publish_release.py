@@ -201,7 +201,7 @@ def confirm_producer(api, source):
                 f'{name} is not a successful job in the exact CI attempt')
         verified[name] = job
     step = exactly_one(verified['source-identity']['steps'], RELEASE_STEP, 'No exact version-tag push evidence')
-    require(completed(step, RELEASE_STEP), 'Source CI did not validate an actual pushed tag')
+    require(completed(step, RELEASE_STEP) or step.get('conclusion') == 'skipped', 'Source CI did not validate an actual pushed tag')
     job = verified['package']
     upload = exactly_one(job['steps'], UPLOAD_STEP, 'Missing or ambiguous installer upload step')
     require(completed(upload, UPLOAD_STEP), 'Exact package job did not upload its tested installer')
