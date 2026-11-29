@@ -79,7 +79,7 @@ class BuildVersionTests(unittest.TestCase):
         self.assertEqual(build_version(dict(self.env, GITHUB_REF='refs/pull/11/merge',
                                             GITHUB_EVENT_NAME='pull_request'), self.read), '0.2.10.526')
         self.assertEqual(build_version(dict(self.env, GITHUB_REF='refs/tags/v9.0.0',
-                                            GITHUB_EVENT_NAME='workflow_dispatch'), self.read), '0.2.10.526')
+                                            GITHUB_EVENT_NAME='workflow_dispatch'), self.read), '9.0.0')
 
     def test_standalone_fork_has_canonical_public_baseline_even_on_tag_push(self):
         fork = dict(self.env, GITHUB_REPOSITORY='fork/gesher', GITHUB_REPOSITORY_ID='55',
