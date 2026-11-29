@@ -124,7 +124,7 @@ class Source:
 
     @classmethod
     def from_run(cls, run):
-        require(run['workflow_id'] == CI_ID and run['event'] == 'push' and completed(run, 'ci')
+        require(run['workflow_id'] == CI_ID and run['event'] in ('push', 'workflow_dispatch') and completed(run, 'ci')
                 and official(run['repository']) and official(run['head_repository'])
                 and oid(run['head_sha']) and positive(run['id']) and positive(run['run_attempt'])
                 and positive(run['check_suite_id']),
