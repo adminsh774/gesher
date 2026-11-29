@@ -4,7 +4,7 @@ A handbook for any AI agent or team that takes over maintenance of this project.
 
 **Source of truth:** this file lives in the repository at `docs/agent-handbook.md`. The Google Doc of the same name is a mirror of it. Do not edit the Google Doc directly: a sync job rewrites it from this file whenever the repository changes, and direct edits to the Doc are overwritten on the next sync. Change the repository file, and the Doc follows.
 
-**Last updated:** 27 November 2026. Repository head at the time of writing: `5f0d688` ("docs: drop the same-drive APK limitation from the installer guide").
+**Last updated:** 29 November 2026. Repository head at the time of writing: `f7f1ac07` ("ci: temporarily allow workflow_dispatch tag runs to publish [skip ci]").
 
 **Scope:** this handbook covers the project only. It contains no personal information about any person and nothing unrelated to the project.
 
@@ -221,8 +221,8 @@ The owner asked for all six, in the new version:
 | # | Improvement | Status |
 |---|---|---|
 | 1 | Run the Windows tests on the fork (test shards currently skip entirely) | Done in the fork-side changes (5.3); validated by run 12 |
-| 2 | Let releases publish themselves (publish-release.yml was hard-gated to the upstream) | Done in the fork-side changes (5.3); proven by the v0.2.1 release |
-| 3 | Real version numbers (builds come out `0.0.0.<run>` because the version script read the dead upstream feed) | Done in the fork-side changes (5.3); proven by the v0.2.1 release |
+| 2 | Let releases publish themselves (publish-release.yml was hard-gated to the upstream) | Done in the fork-side changes (5.3); proof awaits the v0.2.1 release, which has not published yet (10) |
+| 3 | Real version numbers (builds come out `0.0.0.<run>` because the version script read the dead upstream feed) | Done in the fork-side changes (5.3); proof awaits the v0.2.1 release, which has not published yet (10) |
 | 4 | Input support (app windows display but do not take mouse or keyboard input) | Already implemented on main; see section 9. Remaining work is gap closure and verification |
 | 5 | Installer without admin rights | Already per-user; see section 9. Remaining work is verification on a non-admin account |
 | 6 | APK on any drive (the APK must sit on Gesher's drive or it errors) | Genuinely open; see section 9. The reproduction is applied (0aa94555) and corrected (225a4f78); runs 15 and 16 both failed on the new check, and the failure output is the diagnosis |
@@ -271,6 +271,8 @@ Constants (after the repoint): `REPOSITORY = 'adminsh774/gesher'`, `REPOSITORY_I
 ### 6.5 Release publication (`publish-release.yml`)
 
 Trigger: `workflow_run` of `ci`, type `completed`. The publish job runs only when all of these hold: this repository, the workflow reference is on `main`, the triggering event was a `push`, the CI conclusion was `success`, the head repository id equals the repository id, and the head branch starts with `v`.
+
+**Temporary widening (29 November 2026, commit `f7f1ac07`):** the triggering-event condition now also accepts `workflow_dispatch`, so a manually dispatched ci run on a tag can publish. This exists only because the `v0.2.1` tag push never triggered a ci run (see section 10). It must be reverted to `push` only after the v0.2.1 release publishes — a `workflow_dispatch` trigger is a manual back door, not the release path.
 
 A push of tag `v0.2.1` triggers `ci` (tag trigger); the head branch for that run is the tag name, which satisfies the shape. `build_version` then returns `0.2.1`, and `publish_release.py` publishes the exact tested installer from that run. If the exact published release already exists, the publisher reports that publication is already confirmed (idempotent).
 
@@ -358,7 +360,7 @@ The reported error, "close failed: EINVAL", is libcore's `Os.close` `ErrnoExcept
 
 | Item | Status | Next step |
 |---|---|---|
-| v0.2.1 release | Run 17 attempt 2 completed success at `2e46754` (re-run of the failed test-media job); the head is green and releasable. Tag `v0.2.1` is pushed at `5f0d6887` (27 November 2026); as of this writing no ci run for the tag and no published release yet — the tag push should trigger a ci run whose success publishes the release automatically (7) | Verify the tag-triggered ci run and the automatic publication; send the owner the release link |
+| v0.2.1 release | Run 17 attempt 2 completed success at `2e46754` (re-run of the failed test-media job); the head is green and releasable. Tag `v0.2.1` pushed at `5f0d6887` (27 November 2026). The tag push never triggered a ci run: the tag was created through the release UI, then re-pushed from a Codespace, and pushes from a Codespace count as automation and fire no workflow. On 29 November 2026 the publish gate was temporarily widened (`f7f1ac07`) to accept `workflow_dispatch`, and ci was manually dispatched on the tag — run 18 (46279599478), queued 17:39 IST. At 17:48 IST it is still in progress: `union-services / controlled-worker` (windows-2022) has failed with exit code 1, `framework` is still running, and `package` is pending. No v0.2.1 release exists yet. The gate widening must be reverted after publication (6.5) | Watch run 18 to completion; if it succeeds, verify the automatic publication and send the owner the release link; if it fails, the failure — not the gate — is the next problem. Revert `f7f1ac07` after the release publishes |
 | Cross-drive APK fix | Closed for the install path: the reproduction check passed in run 17 (test-native green on both versions) and the `docs/installer.md` limitation line was deleted in `5f0d6887` (9.3). The PackageInstaller session path (Aurora Store installs) is still unexamined | Keep the 21-posix check as the regression test; examine the PackageInstaller session path separately |
 | Input verification | Owner asked to click and type inside an app window in the 0.0.0.6 install | Await the owner's result; if it passes, input needs no code |
 | Non-admin installer verification | Not covered by CI (runners are admin) | Verify once on a genuinely non-admin Windows account; do not block a release on it |
@@ -385,6 +387,7 @@ These are not preferences. Each one cost a failed run, a wrong delivery, or a co
 
 Append one entry per repository change that affects this handbook. Newest first. The sync job (section 13) appends here automatically when it detects new commits.
 
+- **29 November 2026 — `f7f1ac07`.** Publish gate temporarily widened: `publish-release.yml` now accepts a `workflow_dispatch` event as well as `push`, so the manually dispatched ci run on tag `v0.2.1` (run 46279599478) can publish the release. The widening must be reverted to `push` only after v0.2.1 publishes (6.5, 10).
 - **27 November 2026 — `5f0d6887`.** Cross-drive limitation line deleted from `docs/installer.md` ("The APK must be on the same drive as Gesher." is gone). The install path is resolved; the PackageInstaller session path is still open (9.3). Tag `v0.2.1` pushed at this head; no published release yet at the time of writing.
 - **27 November 2026 — run 17, attempt 2.** Re-run of the failed jobs completed success: all 80 check runs on head `2e46754` are success or skipped, including test-media (windows-2025). The head is green and releasable.
 - **27 November 2026 — `2e46754f`.** Cross-drive reproduction corrected again: the Launcher class lives in `gesher-app.jar`, so the check runs on `$bcpApp` (run-tests.ps1), not `$bcpFramework`. Run 17 attempt 1 failed on test-media (windows-2025); test-native passed on both versions, so the cross-drive check passed for the first time. Attempt 2 completed success (see entry above).
