@@ -307,7 +307,7 @@ class PublisherTests(unittest.TestCase):
                 PREVIOUS.validate(self.api)
 
     def test_trusted_ci_blob_ancestry_and_real_tag_job_required(self):
-        for change in ('different-yaml', 'off-main', 'bad-required', 'old-package', 'stale-artifact'):
+        for change in ('different-yaml', 'off-main', 'skipped-tag-step', 'bad-required', 'old-package', 'stale-artifact'):
             with self.subTest(change=change):
                 self.api = StubGitHub()
                 if change == 'different-yaml':
