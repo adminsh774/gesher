@@ -93,7 +93,7 @@ def build_version(environ, read):
     official = (environ['GITHUB_REPOSITORY'] == REPOSITORY
                 and environ['GITHUB_REPOSITORY_ID'] == str(REPOSITORY_ID))
     ref = environ['GITHUB_REF']
-    if official and environ['GITHUB_EVENT_NAME'] in ('push', 'workflow_dispatch') and ref.startswith('refs/tags/'):
+    if official and environ['GITHUB_EVENT_NAME'] == 'push' and ref.startswith('refs/tags/'):
         return version_string(release_version(ref.removeprefix('refs/tags/')))
 
     number = environ['GITHUB_RUN_NUMBER']
